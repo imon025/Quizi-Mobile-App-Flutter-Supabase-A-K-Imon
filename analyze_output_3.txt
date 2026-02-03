@@ -1,0 +1,30 @@
+Analyzing QuiziFlutter...                                       
+
+   info • 'background' is deprecated and shouldn't be used. Use surface instead. This feature was deprecated after v3.18.0-0.1.pre • lib/core/theme.dart:21:7 • deprecated_member_use
+   info • 'onBackground' is deprecated and shouldn't be used. Use onSurface instead. This feature was deprecated after v3.18.0-0.1.pre • lib/core/theme.dart:25:7 • deprecated_member_use
+   info • The private field _answers could be 'final' • lib/screens/quiz/quiz_screen.dart:24:20 • prefer_final_fields
+   info • The private field _timeline could be 'final' • lib/screens/quiz/quiz_screen.dart:29:30 • prefer_final_fields
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/screens/quiz/quiz_screen.dart:199:33 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/screens/quiz/quiz_screen.dart:303:53 • deprecated_member_use
+warning • Unused import: 'package:quizi_flutter/models/notification.dart' • lib/screens/student/student_dashboard.dart:13:8 • unused_import
+   info • Don't use 'BuildContext's across async gaps • lib/screens/student/student_dashboard.dart:269:25 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/screens/student/student_dashboard.dart:369:18 • use_build_context_synchronously
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/screens/student/student_dashboard.dart:449:48 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/screens/student/student_dashboard.dart:478:58 • deprecated_member_use
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/screens/student/student_dashboard.dart:478:88 • deprecated_member_use
+   info • 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre • lib/screens/teacher/question_management_screen.dart:231:13 • deprecated_member_use
+   info • 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre • lib/screens/teacher/question_management_screen.dart:232:13 • deprecated_member_use
+warning • Unused import: 'package:quizi_flutter/core/theme.dart' • lib/screens/teacher/teacher_dashboard.dart:4:8 • unused_import
+  error • The named parameter 'count' isn't defined • lib/services/supabase_service.dart:175:68 • undefined_named_parameter
+  error • The getter 'count' isn't defined for the type 'PostgrestList' • lib/services/supabase_service.dart:179:34 • undefined_getter
+   info • Don't use 'BuildContext's across async gaps • lib/widgets/add_course_dialog.dart:107:30 • use_build_context_synchronously
+   info • 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre • lib/widgets/add_quiz_dialog.dart:59:17 • deprecated_member_use
+   info • Don't use 'BuildContext's across async gaps • lib/widgets/add_quiz_dialog.dart:111:9 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/widgets/add_quiz_dialog.dart:150:30 • use_build_context_synchronously
+   info • Don't use 'BuildContext's across async gaps • lib/widgets/bulk_upload_dialog.dart:50:28 • use_build_context_synchronously
+   info • The private field _showList could be 'final' • lib/widgets/notification_bell.dart:16:8 • prefer_final_fields
+warning • The value of the field '_showList' isn't used • lib/widgets/notification_bell.dart:16:8 • unused_field
+   info • 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss • lib/widgets/stat_card.dart:63:53 • deprecated_member_use
+  error • The name 'MyApp' isn't a class • test/widget_test.dart:16:35 • creation_with_non_type
+
+26 issues found. (ran in 2.3s)

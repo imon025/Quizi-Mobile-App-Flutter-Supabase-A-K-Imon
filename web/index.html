@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="quizi_flutter">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png" />
+
+  <title>quizi_flutter</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+  <script>
+    window.proctoring = {
+      isFaceDetected: true,
+      violationReason: "",
+      initialized: false,
+
+      async startDetection() {
+        if (this.initialized) return;
+        try {
+          const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+          await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+            faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL)
+          ]);
+          this.initialized = true;
+          console.log("Face API & Landmarks initialized");
+
+          // Visibility Change (Tab Switching) Detection
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+              this.isFaceDetected = false;
+              this.violationReason = "Tab Switched/Minimized";
+              console.log("Tab Switched Detected");
+            }
+          });
+
+          setInterval(async () => {
+            // Robust video detection: Try multiple selectors as Flutter Web renderer may vary
+            let video = document.querySelector('video');
+            if (!video) {
+              const elements = document.getElementsByTagName('video');
+              if (elements.length > 0) video = elements[0];
+            }
+
+            if (!video || video.paused || video.ended || video.videoWidth === 0) {
+              // Only log once in a while to avoid spamming
+              if (Math.random() < 0.05) console.log("Proctoring: Waiting for active video element...");
+              return;
+            }
+
+            // If tab is currently hidden, don't overwrite the violation reason with face detection
+            if (document.hidden) return;
+
+            try {
+              const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.35 }))
+                .withFaceLandmarks();
+
+              if (detection) {
+                const landmarks = detection.landmarks;
+                const nose = landmarks.getNose();
+                const leftEye = landmarks.getLeftEye();
+                const rightEye = landmarks.getRightEye();
+
+                // Simple Head Pose Estimation (Yaw)
+                const eyeCenter = (leftEye[0].x + rightEye[3].x) / 2;
+                const noseTip = nose[6].x;
+                const yawOffset = Math.abs(noseTip - eyeCenter);
+
+                // Simple Head Pose Estimation (Pitch)
+                const eyeY = (leftEye[0].y + rightEye[0].y) / 2;
+                const noseY = nose[6].y;
+                const pitchOffset = noseY - eyeY;
+
+                const isLookingAway = yawOffset > 25 || pitchOffset < -5 || pitchOffset > 40;
+
+                // Simple Eye Closure Detection (Experimental for Web)
+                // Calculate average vertical distance vs horizontal for both eyes
+                const getEyeRatio = (eye) => {
+                  const vertical = Math.abs(eye[1].y - eye[5].y) + Math.abs(eye[2].y - eye[4].y);
+                  const horizontal = Math.abs(eye[0].x - eye[3].x) * 2;
+                  return vertical / horizontal;
+                };
+                const leftRatio = getEyeRatio(leftEye);
+                const rightRatio = getEyeRatio(rightEye);
+                // Experimental threshold: < 0.2 usually means eyes are closed/squinted significantly
+                const isEyesClosed = leftRatio < 0.18 && rightRatio < 0.18;
+
+                if (isLookingAway) {
+                  this.isFaceDetected = false;
+                  this.violationReason = "Looking away / Head movement detected";
+                } else if (isEyesClosed) {
+                  this.isFaceDetected = false;
+                  this.violationReason = "Eyes closed or not focused";
+                } else {
+                  this.isFaceDetected = true;
+                  this.violationReason = "";
+                }
+              } else {
+                this.isFaceDetected = false;
+                this.violationReason = "Face not detected";
+              }
+            } catch (err) {
+              console.error("Detection loop error:", err);
+            }
+          }, 600);
+        } catch (e) {
+          console.error("Proctoring init error:", e);
+        }
+      },
+
+      toggleFullscreen(enable) {
+        this.enforceFullscreen = enable;
+        if (enable) {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(e => {
+              console.error(`Error attempting to enable full-screen mode: ${e.message}`);
+            });
+          }
+        } else {
+          if (document.fullscreenElement) {
+            document.exitFullscreen();
+          }
+        }
+      },
+
+      isFullscreen() {
+        return !!document.fullscreenElement;
+      },
+
+      enforceFullscreen: false
+    };
+
+    // Fullscreen Exit Detection
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && window.proctoring.enforceFullscreen) {
+        window.proctoring.isFaceDetected = false;
+        window.proctoring.violationReason = "Fullscreen Exited";
+        console.log("Fullscreen Exit Detected");
+      }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+
+</html>
